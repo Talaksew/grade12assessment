@@ -11,11 +11,14 @@ export default function ProjectSubmission({
   isDark = true,
 }) {
   const [submissionUrl, setSubmissionUrl] = useState('');
+  const [submissionText, setSubmissionText] = useState('');
   const [selectedGroupPeers, setSelectedGroupPeers] = useState([]);
   const [peerSearch, setPeerSearch] = useState('');
 
-  const isUrlValid = isValidHttpUrl(submissionUrl);
-  const isReadyToSubmit = submissionUrl.trim().length > 0 && isUrlValid;
+  const hasUrl = submissionUrl.trim().length > 0;
+  const isUrlValid = !hasUrl || isValidHttpUrl(submissionUrl);
+  const hasText = submissionText.trim().length > 0;
+  const isReadyToSubmit = (hasUrl || hasText) && isUrlValid;
 
   // Platform detection for attractive visual feedback
   const detectPlatform = (url) => {
@@ -48,8 +51,13 @@ export default function ProjectSubmission({
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!isReadyToSubmit) return;
+
+    const url = submissionUrl.trim();
+    const note = submissionText.trim();
+    const combined = [url, note].filter(Boolean).join('\n\n');
+
     onSubmit({
-      submissionText: submissionUrl.trim(),
+      submissionText: combined,
       groupMembers: selectedGroupPeers,
     });
   };
@@ -61,7 +69,7 @@ export default function ProjectSubmission({
         <div>
           <div className="flex justify-between items-center mb-1.5">
             <label className={`text-xs font-bold ${isDark ? 'text-slate-200' : 'text-slate-700'}`}>
-              Project / Artifact URL:
+              Project / Artifact URL (optional):
             </label>
             {detectedPlatform && (
               <span className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full border border-white/10 ${detectedPlatform.color}`}>
@@ -76,18 +84,39 @@ export default function ProjectSubmission({
             onChange={(e) => setSubmissionUrl(e.target.value)}
             placeholder="https://github.com/... or https://vercel.app/..."
             className={`w-full p-3.5 text-xs border rounded-2xl outline-none font-medium transition-all ${
-              submissionUrl.length === 0
+              !hasUrl
                 ? isDark ? 'bg-slate-800/80 border-slate-700 focus:border-indigo-500 text-white' : 'bg-slate-50 border-slate-200 focus:border-indigo-500 text-slate-800'
                 : isUrlValid
                 ? 'border-emerald-500 bg-emerald-500/10 text-emerald-500 dark:text-emerald-300'
                 : 'border-rose-500 bg-rose-500/10 text-rose-500 dark:text-rose-300'
             }`}
           />
-          {submissionUrl.length > 0 && !isUrlValid && (
+          {hasUrl && !isUrlValid && (
             <p className="text-[10px] text-rose-500 font-semibold mt-1">
               ⚠️ Please include http:// or https:// (e.g. https://my-project.vercel.app)
             </p>
           )}
+        </div>
+
+        {/* Submission Text */}
+        <div>
+          <label className={`text-xs font-bold block mb-1.5 ${isDark ? 'text-slate-200' : 'text-slate-700'}`}>
+            Written Submission / Notes:
+          </label>
+          <textarea
+            value={submissionText}
+            onChange={(e) => setSubmissionText(e.target.value)}
+            placeholder="Describe what you built, include notes for your teacher, or paste text here..."
+            rows={5}
+            className={`w-full p-3.5 text-xs border rounded-2xl outline-none font-medium transition-all resize-y ${
+              isDark
+                ? 'bg-slate-800/80 border-slate-700 focus:border-indigo-500 text-white placeholder-slate-500'
+                : 'bg-slate-50 border-slate-200 focus:border-indigo-500 text-slate-800 placeholder-slate-400'
+            }`}
+          />
+          <p className={`text-[10px] mt-1 ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+            You can submit a URL, written text, or both.
+          </p>
         </div>
 
         {/* Group Teammates Picker */}
