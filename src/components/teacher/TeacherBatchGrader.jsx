@@ -1,15 +1,19 @@
 import React, { useState, useMemo } from 'react';
 import Avatar from '../common/Avatar';
 import Badge from '../common/Badge';
+import { ExerciseBuilder, LessonNotesBuilder } from './TeacherContentBuilder';
 
 export default function TeacherBatchGrader({
   rosterList = [],
   teacherPin,
   onExit,
   onSubmitBatch,
+  onPublishTask,
+  onPublishLesson,
   isSubmitting,
   isDark = true,
 }) {
+  const [teacherTab, setTeacherTab] = useState('grader'); // 'grader', 'exercise', 'notes'
   const [batchSection, setBatchSection] = useState('ALL');
   const [batchActivityType, setBatchActivityType] = useState('Practical');
   const [batchTopic, setBatchTopic] = useState('');
@@ -89,9 +93,9 @@ export default function TeacherBatchGrader({
             <span className="text-base">⚡</span>
           </div>
           <div>
-            <h2 className="text-base font-extrabold">Teacher Batch Grader</h2>
-            <p className={`text-[10px] ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
-              Bulk Lab Marks, Classwork & Attendance
+            <h2 className="text-base font-extrabold">Teacher Studio</h2>
+            <p className={`text-[11px] ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+              Batch Grader, Exercises with Pictures & Study Notes
             </p>
           </div>
         </div>
@@ -103,9 +107,52 @@ export default function TeacherBatchGrader({
               : 'bg-white hover:bg-slate-100 text-slate-700 border-slate-200 shadow-sm'
           }`}
         >
-          Exit Grader
+          Exit Studio
         </button>
       </div>
+
+      {/* Teacher Mode Tab Switcher */}
+      <div
+        className={`flex p-1 rounded-2xl mb-4 text-xs font-bold border ${
+          isDark ? 'bg-slate-900/90 border-slate-800' : 'bg-white border-slate-200 shadow-sm'
+        }`}
+      >
+        {[
+          { key: 'grader', label: '⚡ Batch Grader' },
+          { key: 'exercise', label: '📝 Create Exercise' },
+          { key: 'notes', label: '📖 Add Notes & Reading' },
+        ].map((tab) => (
+          <button
+            key={tab.key}
+            type="button"
+            onClick={() => setTeacherTab(tab.key)}
+            className={`flex-1 py-2 px-2 rounded-xl transition text-[11px] sm:text-xs ${
+              teacherTab === tab.key
+                ? 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md'
+                : isDark
+                ? 'text-slate-400 hover:text-white'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
+      {teacherTab === 'exercise' ? (
+        <ExerciseBuilder
+          onPublishTask={onPublishTask}
+          isSubmitting={isSubmitting}
+          isDark={isDark}
+        />
+      ) : teacherTab === 'notes' ? (
+        <LessonNotesBuilder
+          onPublishLesson={onPublishLesson}
+          isSubmitting={isSubmitting}
+          isDark={isDark}
+        />
+      ) : (
+        <>
 
       {/* Grader Form Controls */}
       <div className={`p-4 rounded-3xl space-y-3 mb-4 text-xs border backdrop-blur-xl ${
@@ -298,6 +345,8 @@ export default function TeacherBatchGrader({
           ? 'Select at least one student'
           : `Log Marks for ${selectedCount} Student${selectedCount > 1 ? 's' : ''} 🚀`}
       </button>
+        </>
+      )}
     </div>
   );
 }
