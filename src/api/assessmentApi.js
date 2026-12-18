@@ -1,6 +1,6 @@
 import { APP_CONFIG } from '../config/appConfig';
 
-const DEFAULT_API_URL = "https://script.google.com/macros/s/AKfycbzjIc9kqa_rVf8IVabl3Jt9dnewQsIJq0jBGOlWDD9X_x8_CFnTdr8OcvMjGA5gY5ru3Q/exec";
+const DEFAULT_API_URL = "https://script.google.com/macros/s/AKfycbz4zxiNbwmgxowh9sgyKmrONRKaw5AYBukv0k_yz-8WAb5HaxzQMKd4YkuPLnsRiZANvQ/exec";
 
 export const API_URL = import.meta.env.VITE_API_URL || DEFAULT_API_URL;
 
